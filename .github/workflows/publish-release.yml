@@ -1,0 +1,48 @@
+name: Publish FRTRS Windows Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "releases/**"
+      - ".github/workflows/publish-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create or update latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(awk '/^version:/ {print $2}' releases/latest.yml | tr -d '\r" ')
+          if [ -z "$VERSION" ]; then
+            VERSION="1.0.0"
+          fi
+          TAG="v${VERSION}"
+          echo "Publishing release ${TAG}..."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              releases/FRTRS-Setup.exe \
+              releases/FRTRS-Setup.exe.blockmap \
+              releases/FRTRS-Portable.exe \
+              releases/latest.yml \
+              --clobber
+          else
+            gh release create "$TAG" \
+              releases/FRTRS-Setup.exe \
+              releases/FRTRS-Setup.exe.blockmap \
+              releases/FRTRS-Portable.exe \
+              releases/latest.yml \
+              --title "FRTRS Terminal ${TAG} (Windows 10/11 x64)" \
+              --notes "Official FRTRS Terminal Desktop installer (FRTRS-Setup.exe) and portable build (FRTRS-Portable.exe) for Windows 10/11 x64." \
+              --latest
+          fi

@@ -1,0 +1,8 @@
+version: 1.0.0
+files:
+  - url: FRTRS-Setup.exe
+    sha512: 9ZIVkYgxycCsV+uWkTMHgjox6DxTRei+MvecHJKbnpp7q0w/pLbjsOiMBgiEgIhOX39qzB8y4vzdMUblTldjlw==
+    size: 92172419
+path: FRTRS-Setup.exe
+sha512: 9ZIVkYgxycCsV+uWkTMHgjox6DxTRei+MvecHJKbnpp7q0w/pLbjsOiMBgiEgIhOX39qzB8y4vzdMUblTldjlw==
+releaseDate: '2026-12-29T19:21:52.933Z'
