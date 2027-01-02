@@ -1,6 +1,6 @@
 {
   "name": "frtrs-desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "FRTRS Terminal — Native Windows & macOS Desktop App with automatic GitHub Releases updates",
   "author": "FRTRS Command <support@mydreamreal.world>",

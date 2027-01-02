@@ -193,6 +193,7 @@ function loadDesktopSettings() {
     isMaximized: false,
     closeToTray: true,
     autoDownloadUpdates: true,
+    updateChannel: "stable",
     dismissedVersion: null,
   };
   try {
@@ -206,6 +207,7 @@ function loadDesktopSettings() {
       isMaximized: Boolean(parsed.isMaximized),
       closeToTray: parsed.closeToTray !== false,
       autoDownloadUpdates: parsed.autoDownloadUpdates !== false,
+      updateChannel: parsed.updateChannel === "beta" ? "beta" : "stable",
       dismissedVersion: typeof parsed.dismissedVersion === "string" ? parsed.dismissedVersion : null,
     };
   } catch {
@@ -234,6 +236,7 @@ let tray = null;
 let isQuitting = false;
 let isFocusHudActive = false;
 let isTimerActive = false;
+let isTimerPaused = false;
 let preHudBounds = null;
 let preHudWasMaximized = false;
 let updateCheckTimer = null;
@@ -340,10 +343,64 @@ function applyFocusHudMode(enable) {
   return next;
 }
 
+function sendTimerAction(action) {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  mainWindow.webContents.send("frtrs:timer-action", { action });
+  return true;
+}
+
+function syncWindowsThumbar() {
+  if (!IS_WIN || !mainWindow || mainWindow.isDestroyed()) return;
+  if (typeof mainWindow.setThumbarButtons !== "function") return;
+  try {
+    const pngPath = path.join(__dirname, "build", "tray.png");
+    const btnIcon = fs.existsSync(pngPath)
+      ? nativeImage.createFromPath(pngPath).resize({ width: 16, height: 16 })
+      : nativeImage.createEmpty();
+    mainWindow.setThumbarButtons([
+      {
+        tooltip: isTimerActive ? "Пауза Deep Work" : "Старт Deep Work",
+        icon: btnIcon,
+        click: () => sendTimerAction("toggle"),
+      },
+      {
+        tooltip: "+15 мин к спринту",
+        icon: btnIcon,
+        click: () => sendTimerAction("extend15"),
+      },
+    ]);
+  } catch {
+    /* ignore thumbar error */
+  }
+}
+
+function showSprintNotification(rawPayload) {
+  const payload = rawPayload && typeof rawPayload === "object" ? rawPayload : {};
+  const title =
+    typeof payload.title === "string" && payload.title.trim()
+      ? payload.title.replace(/[\r\n]+/g, " ").trim().slice(0, 80)
+      : "FRTRS · Сессия фокуса завершена";
+  const body =
+    typeof payload.body === "string" && payload.body.trim()
+      ? payload.body.replace(/[\r\n]+/g, " ").trim().slice(0, 180)
+      : "Отличная работа! Сделайте короткий перерыв или зафиксируйте победу.";
+
+  if (Notification.isSupported()) {
+    const note = new Notification({ title, body });
+    note.on("click", () => focusMainWindow("/deep-work"));
+    note.show();
+    return true;
+  }
+  return false;
+}
+
 function applyTimerStatus(rawPayload) {
   const payload = rawPayload && typeof rawPayload === "object" ? rawPayload : {};
   const active = Boolean(payload.active);
+  const paused = Boolean(payload.paused);
+  const stateChanged = active !== isTimerActive || paused !== isTimerPaused;
   isTimerActive = active;
+  isTimerPaused = paused;
   const formattedTime =
     typeof payload.formattedTime === "string"
       ? payload.formattedTime.replace(/[\r\n]+/g, " ").trim().slice(0, 16)
@@ -375,6 +432,10 @@ function applyTimerStatus(rawPayload) {
     if (typeof tray.setTitle === "function") {
       tray.setTitle(active && formattedTime ? ` ${formattedTime}` : "");
     }
+  }
+  if (stateChanged) {
+    syncWindowsThumbar();
+    refreshTrayMenu();
   }
   return true;
 }
@@ -617,6 +678,18 @@ function refreshTrayMenu() {
       click: () => focusMainWindow("/?tab=day"),
     },
     {
+      label: isTimerActive ? "⏸ Пауза Deep Work" : isTimerPaused ? "▶️ Продолжить Deep Work" : "▶️ Старт Deep Work",
+      click: () => sendTimerAction("toggle"),
+    },
+    {
+      label: "➕ Добавить +15 мин к спринту",
+      click: () => sendTimerAction("extend15"),
+    },
+    {
+      label: "☕ Перерыв 5 мин",
+      click: () => sendTimerAction("break5"),
+    },
+    {
       label: "⚡ Запустить 25 мин Deep Work",
       click: () => focusMainWindow("/deep-work?seconds=1500&autostart=true"),
     },
@@ -848,6 +921,7 @@ function configureAutoUpdater() {
   autoUpdater.allowPrerelease = false;
   const saved = loadDesktopSettings();
   autoUpdater.autoDownload = saved.autoDownloadUpdates;
+  autoUpdater.allowPrerelease = saved.updateChannel === "beta";
 
   autoUpdater.setFeedURL({
     provider: "github",
@@ -978,6 +1052,7 @@ function registerIpcHandlers() {
       autoLaunch: app.getLoginItemSettings().openAtLogin,
       closeToTray: settings.closeToTray,
       autoDownloadUpdates: settings.autoDownloadUpdates,
+      updateChannel: settings.updateChannel,
       dismissedVersion: settings.dismissedVersion,
       updateStatus: lastUpdateStatus,
     };
@@ -1009,6 +1084,14 @@ function registerIpcHandlers() {
     autoUpdater.autoDownload = safeEnabled;
     refreshTrayMenu();
     return safeEnabled;
+  });
+
+  handleFromApp("frtrs:set-update-channel", (_event, channel) => {
+    const safeChannel = channel === "beta" ? "beta" : "stable";
+    saveDesktopSettings({ updateChannel: safeChannel });
+    autoUpdater.allowPrerelease = safeChannel === "beta";
+    refreshTrayMenu();
+    return safeChannel;
   });
 
   handleFromApp("frtrs:dismiss-update", (_event, version) => {
@@ -1053,6 +1136,8 @@ function registerIpcHandlers() {
   );
 
   handleFromApp("frtrs:set-timer-status", (_event, payload) => applyTimerStatus(payload));
+
+  handleFromApp("frtrs:notify-sprint", (_event, payload) => showSprintNotification(payload));
 }
 
 app.on("second-instance", () => {
