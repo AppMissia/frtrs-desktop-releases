@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FRTRS Terminal · Ожидание сети</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.28), transparent 45%),
+          radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.24), transparent 48%), #070a12;
+        color: #f8fafc;
+        font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        border-radius: 26px;
+        padding: 32px 28px;
+        background: rgba(18, 25, 40, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        backdrop-filter: blur(24px) saturate(180%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.16),
+          0 24px 56px -14px rgba(0, 0, 0, 0.75);
+        text-align: center;
+      }
+      .badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.18);
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        color: #93c5fd;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 16px 0 8px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 22px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #94a3b8;
+      }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 18px;
+        background: linear-gradient(135deg, #2563eb, #4f46e5);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 10px 26px -10px rgba(37, 99, 235, 0.7);
+      }
+      button:hover {
+        filter: brightness(1.08);
+      }
+      .hint {
+        margin-top: 14px;
+        font-size: 11.5px;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge">FRTRS // WINDOWS DESKTOP</span>
+      <h1>Нет подключения к интернету</h1>
+      <p>
+        FRTRS Terminal автоматически восстановит связь с облаком
+        <strong>mydreamreal.world</strong>, как только появится интернет.
+      </p>
+      <button id="retry-btn" type="button">Переподключиться сейчас</button>
+      <div class="hint" id="status">Автоповтор каждые 5 секунд…</div>
+    </main>
+    <script>
+      const retry = () => {
+        if (window.frtrsDesktop && typeof window.frtrsDesktop.reloadLive === "function") {
+          window.frtrsDesktop.reloadLive();
+        } else {
+          window.location.href = "https://www.mydreamreal.world/";
+        }
+      };
+      document.getElementById("retry-btn").addEventListener("click", retry);
+      window.addEventListener("online", retry);
+      setInterval(() => {
+        if (navigator.onLine) retry();
+      }, 5000);
+    </script>
+  </body>
+</html>

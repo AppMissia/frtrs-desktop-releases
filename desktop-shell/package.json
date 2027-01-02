@@ -1,0 +1,25 @@
+{
+  "name": "frtrs-desktop",
+  "version": "1.0.2",
+  "private": true,
+  "description": "FRTRS Terminal — Native Windows & macOS Desktop App with automatic GitHub Releases updates",
+  "author": "FRTRS Command <support@mydreamreal.world>",
+  "homepage": "https://www.mydreamreal.world",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare:icons": "node scripts/generate-ico.mjs",
+    "start": "electron .",
+    "build:win": "node scripts/generate-ico.mjs && electron-builder --win --x64 --config electron-builder.json5 --publish never",
+    "build:win:publish": "node scripts/generate-ico.mjs && electron-builder --win --x64 --config electron-builder.json5 --publish always",
+    "build:mac": "node scripts/generate-ico.mjs && electron-builder --mac --arm64 --x64 --config electron-builder.json5 --publish never",
+    "build:mac:publish": "node scripts/generate-ico.mjs && electron-builder --mac --arm64 --x64 --config electron-builder.json5 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12",
+    "png-to-ico": "^2.1.8"
+  }
+}

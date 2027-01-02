@@ -1,19 +1,15 @@
-# FRTRS Terminal — Windows 10 / 11 Desktop Releases
+# FRTRS Terminal — Official Desktop Releases (Windows & macOS)
 
-Официальный репозиторий дистрибутивов нативного клиента **FRTRS Terminal** для Windows 10 / 11 (x64) — [mydreamreal.world](https://mydreamreal.world).
+Official public release mirror for **FRTRS Terminal** (`https://www.mydreamreal.world`).
 
-## Прямое скачивание (.exe)
+## Direct Downloads (Latest)
 
-- **Установщик Windows (`FRTRS-Setup.exe`):**  
-  https://github.com/AppMissia/frtrs-desktop-releases/releases/latest/download/FRTRS-Setup.exe  
-  *(Резервная прямая ссылка CDN: https://github.com/AppMissia/frtrs-desktop-releases/raw/main/releases/FRTRS-Setup.exe)*
+### Windows 10 / 11 (x64)
+- **Installer (Recommended · Auto-Update):** [FRTRS-Setup.exe](https://github.com/AppMissia/frtrs-desktop-releases/releases/latest/download/FRTRS-Setup.exe)
+- **Portable (No Install):** [FRTRS-Portable.exe](https://github.com/AppMissia/frtrs-desktop-releases/releases/latest/download/FRTRS-Portable.exe)
 
-- **Переносимая версия без установки (`FRTRS-Portable.exe`):**  
-  https://github.com/AppMissia/frtrs-desktop-releases/releases/latest/download/FRTRS-Portable.exe  
-  *(Резервная прямая ссылка CDN: https://github.com/AppMissia/frtrs-desktop-releases/raw/main/releases/FRTRS-Portable.exe)*
+### macOS (Apple Silicon & Intel)
+- **Mac Apple Silicon (M1 / M2 / M3 / M4):** [FRTRS-macOS-arm64.dmg](https://github.com/AppMissia/frtrs-desktop-releases/releases/latest/download/FRTRS-macOS-arm64.dmg)
+- **Mac Intel (x64):** [FRTRS-macOS-x64.dmg](https://github.com/AppMissia/frtrs-desktop-releases/releases/latest/download/FRTRS-macOS-x64.dmg)
 
-## Возможности Windows-клиента
-- Отдельное нативное окно без адресной строки и вкладок браузера.
-- Сворачивание в системный трей Windows без остановки таймера Deep Work.
-- Глобальная горячая клавиша вызова окна `Ctrl + Shift + Alt + F` и компактный режим Focus HUD `Alt + Shift + H`.
-- Автоматическая проверка и установка обновлений через `electron-updater` (`latest.yml`).
+All releases & manifests (`latest.yml`, `latest-mac.yml`): https://github.com/AppMissia/frtrs-desktop-releases/releases/latest
